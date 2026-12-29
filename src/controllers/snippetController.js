@@ -93,7 +93,7 @@ export const getSnippets = async (req, res) => {
 
 export const updateSnippet = async (req, res) => {
     const userId = Number(req.user.id);
-    const { id } = req.params;
+    const { id: snippetId } = req.params;
     const { title, description, framework, language } = req.body;
 
     if (!title || !description || !framework || !language) {
@@ -106,7 +106,7 @@ export const updateSnippet = async (req, res) => {
 
     try {
         const existingSnippet = await prisma.snippets.findUnique({
-            where: { id: id }
+            where: { id: snippetId }
         });
 
         if (!existingSnippet) {
@@ -126,7 +126,7 @@ export const updateSnippet = async (req, res) => {
         }
 
         const updatedSnippet = await prisma.snippets.update({
-            where: { id: id },
+            where: { id: snippetId },
             data: {
                 title,
                 description,
@@ -155,11 +155,11 @@ export const updateSnippet = async (req, res) => {
 
 export const deleteSnippet = async (req, res) => {
     const userId = Number(req.user.id);
-    const { id } = req.params;
+    const { id: snippetId } = req.params;
 
     try {
         const existingSnippet = await prisma.snippets.findUnique({
-            where: { id: id }
+            where: { id: snippetId }
         });
 
         if (!existingSnippet) {
@@ -179,7 +179,7 @@ export const deleteSnippet = async (req, res) => {
         }
 
         await prisma.snippets.delete({
-            where: { id: id }
+            where: { id: snippetId }
         });
 
         return res.status(200).json({
@@ -235,12 +235,12 @@ export const getSnippetById = async (req,res) => {
 
 export const togglePinSnippet = async (req, res) => {
     const userId = Number(req.user.id);
-    const { id } = req.params;
+    const { id: snippetId } = req.params;
     const requestedPinned = req.body?.is_pinned;
 
     try {
         const existingSnippet = await prisma.snippets.findUnique({
-            where: { id: id }
+            where: { id: snippetId }
         });
 
         if (!existingSnippet) {
@@ -265,7 +265,7 @@ export const togglePinSnippet = async (req, res) => {
                 : !existingSnippet.is_pinned;
 
         const updatedSnippet = await prisma.snippets.update({
-            where: { id: id },
+            where: { id: snippetId },
             data: { is_pinned: nextPinned }
         });
 
@@ -288,12 +288,12 @@ export const togglePinSnippet = async (req, res) => {
 
 export const toggleShareSnippet = async (req, res) => {
     const userId = Number(req.user.id);
-    const { id } = req.params;
+    const { id: snippetId } = req.params;
     const requestedPublic = req.body?.is_public;
 
     try {
         const existingSnippet = await prisma.snippets.findUnique({
-            where: { id: id }
+            where: { id: snippetId }
         });
 
         if (!existingSnippet) {
@@ -322,7 +322,7 @@ export const toggleShareSnippet = async (req, res) => {
             : existingSnippet.share_id;
 
         const updatedSnippet = await prisma.snippets.update({
-            where: { id: id },
+            where: { id: snippetId },
             data: {
                 is_public: nextPublic,
                 share_id: nextShareId

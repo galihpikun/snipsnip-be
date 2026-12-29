@@ -2,15 +2,15 @@ import { createSnippet, deleteSnippet, getSharedSnippet, getSnippetById, getSnip
 import { jwtMiddleware } from "../middlewares/authMiddleware.js";
 import express from 'express';
 
-const routerSnippet = express.Router();
-routerSnippet.post('/', jwtMiddleware, createSnippet);
-routerSnippet.get('/', jwtMiddleware, getSnippets);
-routerSnippet.get('/shared/:shareId', getSharedSnippet);
+const snippetRouter = express.Router();
+snippetRouter.post('/', jwtMiddleware, createSnippet);
+snippetRouter.get('/', jwtMiddleware, getSnippets);
+snippetRouter.get('/shared/:shareId', getSharedSnippet);
 
-routerSnippet.patch('/:id/pin', jwtMiddleware, togglePinSnippet);
-routerSnippet.patch('/:id/share', jwtMiddleware, toggleShareSnippet);
-routerSnippet.put('/:id', jwtMiddleware, updateSnippet);
-routerSnippet.delete('/:id', jwtMiddleware, deleteSnippet);
-routerSnippet.get('/:id', jwtMiddleware, getSnippetById);
+snippetRouter.patch('/:id/pin', jwtMiddleware, togglePinSnippet);
+snippetRouter.patch('/:id/share', jwtMiddleware, toggleShareSnippet);
+snippetRouter.put('/:id', jwtMiddleware, updateSnippet);
+snippetRouter.delete('/:id', jwtMiddleware, deleteSnippet);
+snippetRouter.get('/:id', jwtMiddleware, getSnippetById);
 
-export default routerSnippet;
+export default snippetRouter;

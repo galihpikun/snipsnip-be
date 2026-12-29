@@ -2,12 +2,12 @@ import express from 'express';
 import { getMe, login, logout, register, updateMe } from '../controllers/authController.js';
 import { jwtMiddleware } from '../middlewares/authMiddleware.js';
 
-const routerAuth = express.Router();
+const authRouter = express.Router();
 
-routerAuth.post('/register', register);
-routerAuth.post('/login', login);
-routerAuth.get('/get-me', jwtMiddleware,getMe);
-routerAuth.get('/logout', jwtMiddleware,logout);
-routerAuth.patch('/update-me', jwtMiddleware,updateMe);
+authRouter.post('/register', register);
+authRouter.post('/login', login);
+authRouter.get('/get-me', jwtMiddleware, getMe);
+authRouter.get('/logout', jwtMiddleware, logout);
+authRouter.patch('/update-me', jwtMiddleware, updateMe);
 
-export default routerAuth;
+export default authRouter;

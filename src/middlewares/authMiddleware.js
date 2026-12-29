@@ -3,24 +3,23 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export function jwtMiddleware (req, res, next) {
-  const headerToken = req.headers.authorization;
-  if (!headerToken) {
+export function jwtMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
     return res.status(401).json({
       message: "Token tidak ditemukan, akses ditolak",
     });
   }
-  
 
-  const token = headerToken.split(" ")[1];
-  
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
+  const token = authHeader.split(" ")[1];
+
+  jwt.verify(token, process.env.JWT_SECRET, (error, decodedPayload) => {
+    if (error) {
       return res.status(401).json({
         message: "Token tidak valid, akses ditolak",
       });
     }
-    req.user = decoded;
+    req.user = decodedPayload;
     next();
   });
 }

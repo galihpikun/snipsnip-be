@@ -13,27 +13,27 @@ export const register = async (req, res) => {
       });
     }
 
-    const emailExists = await prisma.users.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: {
         email: email,
       },
     });
 
-    if (emailExists) {
+    if (existingUser) {
       return res.status(400).json({
         message: "email sudah terdaftar",
         success: false,
       });
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPw = await bcrypt.hash(password, salt);
+    const passwordSalt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, passwordSalt);
 
-    const user = await prisma.users.create({
+    const createdUser = await prisma.users.create({
       data: {
         username: username,
         email: email,
-        password: hashedPw,
+        password: hashedPassword,
       },
     });
 
@@ -42,9 +42,9 @@ export const register = async (req, res) => {
       success: true,
       message: "Berhasil register",
       data: {
-        id: Number(user.id),
-        username: user.username,
-        email: user.email,
+        id: Number(createdUser.id),
+        username: createdUser.username,
+        email: createdUser.email,
       },
     });
   } catch (error) {
@@ -66,13 +66,13 @@ export const login = async (req, res) => {
     });
   }
   try {
-    const emailExists = await prisma.users.findUnique({
+    const user = await prisma.users.findUnique({
       where: {
         email: email,
       },
     });
 
-    if (!emailExists) {
+    if (!user) {
       return res.status(400).json({
         code: 400,
         success: false,
@@ -80,10 +80,7 @@ export const login = async (req, res) => {
       });
     }
 
-    const isPasswordCorrect = await bcrypt.compare(
-      password,
-      emailExists.password,
-    );
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
     if (!isPasswordCorrect) {
       return res.status(400).json({
@@ -94,9 +91,9 @@ export const login = async (req, res) => {
     }
     const token = generateToken(
       {
-        id: emailExists.id.toString(),
-        email: emailExists.email,
-        username: emailExists.username,
+        id: user.id.toString(),
+        email: user.email,
+        username: user.username,
       },
       res,
     );
@@ -106,9 +103,9 @@ export const login = async (req, res) => {
       success: true,
       message: "Berhasil Login",
       data: {
-        id: Number(emailExists.id),
-        username: emailExists.username,
-        email: emailExists.email,
+        id: Number(user.id),
+        username: user.username,
+        email: user.email,
       },
       token,
     });

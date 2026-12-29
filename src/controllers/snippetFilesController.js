@@ -1,17 +1,17 @@
 import { prisma } from "../lib/prisma.js";
 
 export const getSnippetFiles = async (req, res) => {
-    const { id } = req.params; 
+    const { id: snippetId } = req.params;
 
     try {
-        const snippetData = await prisma.snippets.findUnique({
-            where: { id: id },
+        const snippet = await prisma.snippets.findUnique({
+            where: { id: snippetId },
             include: {
                 snippets_files: true
             }
         });
 
-        if (!snippetData) {
+        if (!snippet) {
             return res.status(404).json({
                 code: 404,
                 success: false,
@@ -19,7 +19,7 @@ export const getSnippetFiles = async (req, res) => {
             });
         }
 
-        const { title, description, framework, language, snippets_files } = snippetData;
+        const { title, description, framework, language, snippets_files } = snippet;
 
         return res.status(200).json({
             code: 200,
@@ -46,7 +46,7 @@ export const getSnippetFiles = async (req, res) => {
 };
 
 export const createSnippetFile = async (req, res) => {
-    const { id } = req.params; 
+    const { id: snippetId } = req.params;
     const { filename, language, content } = req.body;
 
     if (!filename) {
@@ -58,11 +58,11 @@ export const createSnippetFile = async (req, res) => {
     }
 
     try {
-        const snippetExists = await prisma.snippets.findUnique({
-            where: { id: id }
+        const parentSnippet = await prisma.snippets.findUnique({
+            where: { id: snippetId }
         });
 
-        if (!snippetExists) {
+        if (!parentSnippet) {
             return res.status(404).json({
                 code: 404,
                 success: false,
@@ -70,10 +70,9 @@ export const createSnippetFile = async (req, res) => {
             });
         }
 
-       
-        const newFile = await prisma.snippets_files.create({
+        const createdFile = await prisma.snippets_files.create({
             data: {
-                snippet_id: id,
+                snippet_id: snippetId,
                 filename,
                 language,
                 content
@@ -84,7 +83,7 @@ export const createSnippetFile = async (req, res) => {
             code: 201,
             success: true,
             message: "File snippet baru berhasil ditambahkan",
-            data: newFile
+            data: createdFile
         });
 
     } catch (error) {
@@ -99,13 +98,12 @@ export const createSnippetFile = async (req, res) => {
 };
 
 export const updateSnippetFile = async (req, res) => {
-    const { id } = req.params;
+    const { id: fileId } = req.params;
     const { filename, language, content } = req.body;
 
     try {
-
         const existingFile = await prisma.snippets_files.findUnique({
-            where: { id: id }
+            where: { id: fileId }
         });
 
         if (!existingFile) {
@@ -117,7 +115,7 @@ export const updateSnippetFile = async (req, res) => {
         }
 
         const updatedFile = await prisma.snippets_files.update({
-            where: { id: id },
+            where: { id: fileId },
             data: {
                 filename: filename !== undefined ? filename : existingFile.filename,
                 language: language !== undefined ? language : existingFile.language,
@@ -145,11 +143,11 @@ export const updateSnippetFile = async (req, res) => {
 
 
 export const deleteSnippetFile = async (req, res) => {
-    const { id } = req.params; 
+    const { id: fileId } = req.params;
 
     try {
         const existingFile = await prisma.snippets_files.findUnique({
-            where: { id: id }
+            where: { id: fileId }
         });
 
         if (!existingFile) {
@@ -161,7 +159,7 @@ export const deleteSnippetFile = async (req, res) => {
         }
 
         await prisma.snippets_files.delete({
-            where: { id: id }
+            where: { id: fileId }
         });
 
         return res.status(200).json({

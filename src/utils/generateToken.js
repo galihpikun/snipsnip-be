@@ -3,8 +3,8 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export const generateToken = (params, res) => {
-    const payload = {id: params.id, email: params.email, username: params.username};
+export const generateToken = (user, res) => {
+    const payload = { id: user.id, email: user.email, username: user.username };
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
         expiresIn: process.env.JWT_EXPIRES_IN || "7d"
     })
