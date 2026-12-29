@@ -15,6 +15,7 @@ model snippets {
   description    String
   framework      String
   language       String
+  is_pinned      Boolean          @default(false)
   users          users            @relation(fields: [owner], references: [id], onDelete: Cascade)
   snippets_files snippets_files[]
 }

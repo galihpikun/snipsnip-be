@@ -71,10 +71,11 @@ export const getSnippets = async (req, res) => {
                     }
                 }
             },
-            // Opsional: urutkan dari yang paling baru dibuat
-            orderBy: {
-                created_at: 'desc'
-            }
+            // Opsional: urutkan dari yang di-pin lalu paling baru dibuat
+            orderBy: [
+                { is_pinned: 'desc' },
+                { created_at: 'desc' }
+            ]
         });
 
         return res.status(200).json({
@@ -230,6 +231,59 @@ export const getSnippetById = async (req,res) => {
             message:"Snippet berhasil diambil",
             data : snippet
         })
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            code: 500,
+            success: false,
+            message: "Terjadi kesalahan pada server",
+            error: error.message
+        });
+    }
+}
+
+export const togglePinSnippet = async (req, res) => {
+    const userId = Number(req.user.id);
+    const { id } = req.params;
+    const requestedPinned = req.body?.is_pinned;
+
+    try {
+        const existingSnippet = await prisma.snippets.findUnique({
+            where: { id: id }
+        });
+
+        if (!existingSnippet) {
+            return res.status(404).json({
+                code: 404,
+                success: false,
+                message: "Snippet tidak ditemukan"
+            });
+        }
+
+        if (existingSnippet.owner !== userId) {
+            return res.status(403).json({
+                code: 403,
+                success: false,
+                message: "Kamu tidak berhak mengubah snippet ini!"
+            });
+        }
+
+        const nextPinned =
+            typeof requestedPinned === "boolean"
+                ? requestedPinned
+                : !existingSnippet.is_pinned;
+
+        const updatedSnippet = await prisma.snippets.update({
+            where: { id: id },
+            data: { is_pinned: nextPinned }
+        });
+
+        return res.status(200).json({
+            code: 200,
+            success: true,
+            message: nextPinned ? "Snippet berhasil di-pin" : "Snippet berhasil di-unpin",
+            data: updatedSnippet
+        });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
