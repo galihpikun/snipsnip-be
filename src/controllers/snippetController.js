@@ -52,16 +52,12 @@ export const createSnippet = async (req, res) => {
 
 export const getSnippets = async (req, res) => {
     const userId = Number(req.user.id);
-    
-    // 1. Ambil query parameter dari URL (misal: ?framework=Tailwind&language=html)
     const { framework, language } = req.query;
 
     try {
         const snippets = await prisma.snippets.findMany({
             where: {
                 owner: userId,
-                // 2. Tambahkan filter kondisional. 
-                // Jika frontend tidak mengirimkannya, filter ini otomatis diabaikan oleh Prisma.
                 framework: framework ? framework : undefined,
                 language: language ? language : undefined,
             }, 
@@ -72,7 +68,6 @@ export const getSnippets = async (req, res) => {
                     }
                 }
             },
-            // Opsional: urutkan dari yang di-pin lalu paling baru dibuat
             orderBy: [
                 { is_pinned: 'desc' },
                 { created_at: 'desc' }
@@ -98,7 +93,7 @@ export const getSnippets = async (req, res) => {
 
 export const updateSnippet = async (req, res) => {
     const userId = Number(req.user.id);
-    const { id } = req.params; // Mengambil ID snippet dari URL (misal: /api/snippets/:id)
+    const { id } = req.params;
     const { title, description, framework, language } = req.body;
 
     if (!title || !description || !framework || !language) {
@@ -110,7 +105,6 @@ export const updateSnippet = async (req, res) => {
     }
 
     try {
-        // 1. Cari snippet-nya dulu untuk memastikan kepemilikan
         const existingSnippet = await prisma.snippets.findUnique({
             where: { id: id }
         });
@@ -131,7 +125,6 @@ export const updateSnippet = async (req, res) => {
             });
         }
 
-        // 3. Eksekusi update data
         const updatedSnippet = await prisma.snippets.update({
             where: { id: id },
             data: {
@@ -162,10 +155,9 @@ export const updateSnippet = async (req, res) => {
 
 export const deleteSnippet = async (req, res) => {
     const userId = Number(req.user.id);
-    const { id } = req.params; // Mengambil ID snippet dari URL
+    const { id } = req.params;
 
     try {
-        // 1. Cari snippet-nya dulu
         const existingSnippet = await prisma.snippets.findUnique({
             where: { id: id }
         });
@@ -178,7 +170,6 @@ export const deleteSnippet = async (req, res) => {
             });
         }
 
-        // 2. Proteksi: Cek apakah yang hapus adalah pemiliknya
         if (existingSnippet.owner !== userId) {
             return res.status(403).json({
                 code: 403,
@@ -187,7 +178,6 @@ export const deleteSnippet = async (req, res) => {
             });
         }
 
-        // 3. Eksekusi hapus
         await prisma.snippets.delete({
             where: { id: id }
         });

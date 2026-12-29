@@ -7,7 +7,7 @@ export const getSnippetFiles = async (req, res) => {
         const snippetData = await prisma.snippets.findUnique({
             where: { id: id },
             include: {
-                snippets_files: true // Mengambil semua snippet file yang nyambung
+                snippets_files: true
             }
         });
 
@@ -19,7 +19,6 @@ export const getSnippetFiles = async (req, res) => {
             });
         }
 
-        // Dipisahin biar rapih le
         const { title, description, framework, language, snippets_files } = snippetData;
 
         return res.status(200).json({
@@ -59,7 +58,6 @@ export const createSnippetFile = async (req, res) => {
     }
 
     try {
-        // cek keberadaan eksistensi snip snip nya le
         const snippetExists = await prisma.snippets.findUnique({
             where: { id: id }
         });
@@ -77,8 +75,8 @@ export const createSnippetFile = async (req, res) => {
             data: {
                 snippet_id: id,
                 filename,
-                language, // Optional 
-                content   // Optional 
+                language,
+                content
             }
         });
 

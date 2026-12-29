@@ -3,12 +3,10 @@ import { jwtMiddleware } from "../middlewares/authMiddleware.js";
 import express from 'express';
 
 const routerSnippet = express.Router();
-// Statis
 routerSnippet.post('/', jwtMiddleware, createSnippet);
 routerSnippet.get('/', jwtMiddleware, getSnippets);
 routerSnippet.get('/shared/:shareId', getSharedSnippet);
 
-// Dinamis
 routerSnippet.patch('/:id/pin', jwtMiddleware, togglePinSnippet);
 routerSnippet.patch('/:id/share', jwtMiddleware, toggleShareSnippet);
 routerSnippet.put('/:id', jwtMiddleware, updateSnippet);
