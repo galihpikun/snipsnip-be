@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { prisma } from "../lib/prisma.js";
 
 export const createSnippet = async (req, res) => {
@@ -283,6 +284,137 @@ export const togglePinSnippet = async (req, res) => {
             success: true,
             message: nextPinned ? "Snippet berhasil di-pin" : "Snippet berhasil di-unpin",
             data: updatedSnippet
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            code: 500,
+            success: false,
+            message: "Terjadi kesalahan pada server",
+            error: error.message
+        });
+    }
+}
+
+export const toggleShareSnippet = async (req, res) => {
+    const userId = Number(req.user.id);
+    const { id } = req.params;
+    const requestedPublic = req.body?.is_public;
+
+    try {
+        const existingSnippet = await prisma.snippets.findUnique({
+            where: { id: id }
+        });
+
+        if (!existingSnippet) {
+            return res.status(404).json({
+                code: 404,
+                success: false,
+                message: "Snippet tidak ditemukan"
+            });
+        }
+
+        if (existingSnippet.owner !== userId) {
+            return res.status(403).json({
+                code: 403,
+                success: false,
+                message: "Kamu tidak berhak membagikan snippet ini!"
+            });
+        }
+
+        const nextPublic =
+            typeof requestedPublic === "boolean"
+                ? requestedPublic
+                : !existingSnippet.is_public;
+
+        const nextShareId = nextPublic
+            ? existingSnippet.share_id || crypto.randomBytes(12).toString("base64url")
+            : existingSnippet.share_id;
+
+        const updatedSnippet = await prisma.snippets.update({
+            where: { id: id },
+            data: {
+                is_public: nextPublic,
+                share_id: nextShareId
+            }
+        });
+
+        return res.status(200).json({
+            code: 200,
+            success: true,
+            message: nextPublic ? "Snippet berhasil dibagikan" : "Berbagi snippet dinonaktifkan",
+            data: updatedSnippet
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            code: 500,
+            success: false,
+            message: "Terjadi kesalahan pada server",
+            error: error.message
+        });
+    }
+}
+
+export const getSharedSnippet = async (req, res) => {
+    const { shareId } = req.params;
+
+    if (!shareId) {
+        return res.status(400).json({
+            code: 400,
+            success: false,
+            message: "Share ID tidak valid"
+        });
+    }
+
+    try {
+        const snippet = await prisma.snippets.findFirst({
+            where: {
+                share_id: shareId,
+                is_public: true
+            },
+            select: {
+                id: true,
+                created_at: true,
+                updated_at: true,
+                title: true,
+                description: true,
+                framework: true,
+                language: true,
+                users: {
+                    select: {
+                        username: true
+                    }
+                },
+                snippets_files: {
+                    select: {
+                        id: true,
+                        filename: true,
+                        language: true,
+                        content: true,
+                        created_at: true,
+                        updated_at: true
+                    },
+                    orderBy: {
+                        created_at: 'asc'
+                    }
+                }
+            }
+        });
+
+        if (!snippet) {
+            return res.status(404).json({
+                code: 404,
+                success: false,
+                message: "Shared snippet tidak ditemukan atau sudah tidak publik"
+            });
+        }
+
+        return res.status(200).json({
+            code: 200,
+            success: true,
+            message: "Shared snippet berhasil diambil",
+            data: snippet
         });
     } catch (error) {
         console.error(error);
